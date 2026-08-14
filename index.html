@@ -281,13 +281,11 @@
         }
 
         /* 🎨 ボタンの配色デザイン */
-        /* ① プリセットボタン（高コントラストで判別しやすいインディゴ） */
         .btn-preset {
             background-color: #1e1b4b;
             color: #cbd5e1;
             border: 2px solid #4f46e5;
         }
-        /* ② 基本操作 */
         .btn-start { 
             background-color: #15803d; 
             color: #ffffff; 
@@ -303,13 +301,11 @@
             color: #cbd5e1; 
             border: 2px solid #64748b;
         }
-        /* ③ 時間の微調整ボタン */
         .btn-adjust {
             background-color: #0369a1;
             color: #ffffff;
             border: 2px solid #38bdf8;
         }
-        /* ④ 危険・特殊操作 */
         .btn-zero { 
             background-color: #be123c; 
             color: #ffffff; 
@@ -348,56 +344,73 @@
                 border: none;
                 background-color: #000000;
                 box-shadow: none;
-                padding: 2vh 2vw;
+                padding: 4vh 4vw; /* 画面にゆとりを持たせる内側余白 */
                 display: flex;
                 flex-direction: row;
-                align-items: center;
+                align-items: center; /* 左右の要素をビシッと中央揃えに */
                 justify-content: space-between;
                 overflow: hidden;
             }
 
-            /* 左側：操作パネルエリア（30vwに固定してタイマーの幅を確保） */
+            /* 左側：操作パネルエリア（高さをvhベースにして絶対に画面内に収める） */
             .left-panel {
-                width: 30vw;
-                max-width: 320px;
+                width: auto; /* ボタンのサイズ(vh)に追従させるため、幅はautoに */
+                height: 92vh; /* 縦幅の92%にきれいに収める */
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                gap: 4px;
+                gap: 1.2vh; /* 縦の隙間を少しコンパクトに調整 */
+            }
+
+            .header-status {
+                margin-bottom: 0.5vh;
+                font-size: 2vh;
             }
 
             .controls-grid {
                 grid-template-columns: repeat(3, 1fr);
-                gap: 6px;
-                padding: 6px;
+                gap: 1.2vh; /* ボタン同士の間隔 */
+                padding: 1.5vh;
+                border-radius: 18px;
             }
 
+            /* 💡 ボタンの縦・横サイズを「画面の高さ(vh)」基準に完全固定！ */
             .btn {
-                font-size: 1.4vh;
-                padding: 2px;
+                height: 15.5vh; /* 画面高さを基準にするため、絶対に上下にはみ出さない */
+                width: 15.5vh;  /* 正方形を完璧にキープ */
+                aspect-ratio: 1 / 1;
+                font-size: 1.5vh; /* 文字がはみ出さないように微調整 */
+                padding: 4px;
+                border-radius: 12px;
+                gap: 4px;
+                box-shadow: 0 0.6vh 0px rgba(0,0,0,0.4);
+            }
+
+            .btn:active {
+                transform: translateY(0.4vh);
+                box-shadow: 0 0.2vh 0px rgba(0,0,0,0.4);
             }
 
             .btn-icon {
-                font-size: 2.2vh;
+                font-size: 2.8vh;
             }
 
-            /* 右側：タイマー表示エリア（70vwを限界まで使って巨大表示） */
+            /* 右側：タイマー表示エリア（余った横幅を100%フルに使う） */
             .right-panel {
                 flex: 1;
-                width: 68vw;
                 height: 100vh;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
-                padding-left: 2vw;
+                padding-left: 4vw; /* ボタンパネルとの適切なディスタンス */
             }
 
-            /* 5文字が絶対にはみ出さないよう計算（1文字あたり最大13.5vw） */
+            /* 文字サイズを限界まで大きくし、文字間をほんの少し詰めて美しさをアップ */
             .timer-display {
-                font-size: min(70vh, 13.5vw);
+                font-size: min(78vh, 24vw);
                 margin: 0;
-                letter-spacing: -0.04em; /* 文字を少しだけ詰めて巨大さを強調 */
+                letter-spacing: -0.05em; /* フォント特有の余白を削って超デカく */
                 line-height: 0.85;
                 text-shadow: 0 0 60px rgba(250, 204, 21, 0.6);
             }
@@ -738,7 +751,7 @@
             return msg;
         }
 
-        // 時間表示の更新
+        // 時間表示 of 更新
         function updateDisplay() {
             const minutes = Math.floor(totalSeconds / 60);
             const seconds = totalSeconds % 60;
