@@ -33,17 +33,6 @@
             justify-content: center;
             min-height: 100vh;
             user-select: none; /* 誤作動防止：長押し選択を禁止 */
-            transition: background-color 0.2s ease;
-        }
-
-        /* 🚨 タイムアップ時の画面全体警告フラッシュ点滅 */
-        .bg-flash {
-            animation: bg-flash-anim 0.5s infinite alternate !important;
-        }
-
-        @keyframes bg-flash-anim {
-            0% { background-color: #090d16; }
-            100% { background-color: #7f1d1d; } /* 体育館の端でも気づく警告赤 */
         }
 
         /* 🔐 認証（ログイン・ライセンス）画面のスタイル */
@@ -226,19 +215,13 @@
             line-height: 0.85;
         }
 
-        /* タイムアップ時の点滅アニメーション（文字） */
+        /* タイムアップ時の文字装飾（優しいローズレッド） */
         .time-up {
-            color: #ff3333 !important;
-            animation: flash 0.6s infinite alternate;
-            text-shadow: 0 0 40px rgba(255, 51, 51, 0.9);
+            color: #f43f5e !important;
+            text-shadow: 0 0 40px rgba(244, 63, 94, 0.8);
         }
 
-        @keyframes flash {
-            0% { opacity: 1; }
-            100% { opacity: 0.2; }
-        }
-
-        /* 🔳 3列×4行 の超整理されたグリッド盤面 */
+        /* 🔳 3列×4行 のグリッド盤面 */
         .controls-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr); /* 横3列 */
@@ -249,9 +232,9 @@
             border: 1px solid #334155;
         }
 
-        /* 🔲 真四角（正方形）ボタンデザイン */
+        /* 🔲 真四角ボタンデザイン */
         .btn {
-            aspect-ratio: 1 / 1; /* 1:1 の完全な正方形 */
+            aspect-ratio: 1 / 1;
             width: 100%;
             padding: 8px;
             font-size: 13px;
@@ -264,12 +247,11 @@
             justify-content: center;
             gap: 4px;
             transition: all 0.08s ease;
-            box-shadow: 0 5px 0px rgba(0,0,0,0.4); /* 立体的なボタン感 */
+            box-shadow: 0 5px 0px rgba(0,0,0,0.4);
             outline: none;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* ボタンを押したときの確実な手ごたえ（凹む） */
         .btn:active {
             transform: translateY(4px);
             box-shadow: 0 1px 0px rgba(0,0,0,0.4);
@@ -280,7 +262,7 @@
             line-height: 1;
         }
 
-        /* 🎨 ボタンの配色デザイン */
+        /* 🎨 ボタンの配色 */
         .btn-preset {
             background-color: #1e1b4b;
             color: #cbd5e1;
@@ -336,6 +318,13 @@
                 display: none !important;
             }
 
+            /* 🚨 最重要：アプリ全体のコンテナを画面いっぱいに広げて520px制限を完全解除！ */
+            #appContainer {
+                max-width: none !important;
+                width: 100vw !important;
+                height: 100vh !important;
+            }
+
             .timer-card {
                 max-width: 100vw;
                 width: 100vw;
@@ -344,22 +333,22 @@
                 border: none;
                 background-color: #000000;
                 box-shadow: none;
-                padding: 4vh 4vw; /* 画面にゆとりを持たせる内側余白 */
+                padding: 4vh 4vw; /* 内側の余白 */
                 display: flex;
                 flex-direction: row;
-                align-items: center; /* 左右の要素をビシッと中央揃えに */
+                align-items: center; /* 左右を美しく中央揃え */
                 justify-content: space-between;
                 overflow: hidden;
             }
 
             /* 左側：操作パネルエリア（高さをvhベースにして絶対に画面内に収める） */
             .left-panel {
-                width: auto; /* ボタンのサイズ(vh)に追従させるため、幅はautoに */
-                height: 92vh; /* 縦幅の92%にきれいに収める */
+                width: auto;
+                height: 92vh;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                gap: 1.2vh; /* 縦の隙間を少しコンパクトに調整 */
+                gap: 1.2vh;
             }
 
             .header-status {
@@ -369,17 +358,17 @@
 
             .controls-grid {
                 grid-template-columns: repeat(3, 1fr);
-                gap: 1.2vh; /* ボタン同士の間隔 */
+                gap: 1.2vh;
                 padding: 1.5vh;
                 border-radius: 18px;
             }
 
-            /* 💡 ボタンの縦・横サイズを「画面の高さ(vh)」基準に完全固定！ */
+            /* ボタンの縦・横サイズを画面の高さ(vh)基準に完全固定 */
             .btn {
-                height: 15.5vh; /* 画面高さを基準にするため、絶対に上下にはみ出さない */
-                width: 15.5vh;  /* 正方形を完璧にキープ */
+                height: 15.5vh;
+                width: 15.5vh;
                 aspect-ratio: 1 / 1;
-                font-size: 1.5vh; /* 文字がはみ出さないように微調整 */
+                font-size: 1.5vh;
                 padding: 4px;
                 border-radius: 12px;
                 gap: 4px;
@@ -395,7 +384,7 @@
                 font-size: 2.8vh;
             }
 
-            /* 右側：タイマー表示エリア（余った横幅を100%フルに使う） */
+            /* 右側：タイマー表示エリア（余った横幅をフルに使う） */
             .right-panel {
                 flex: 1;
                 height: 100vh;
@@ -403,14 +392,14 @@
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
-                padding-left: 4vw; /* ボタンパネルとの適切なディスタンス */
+                padding-left: 4vw;
             }
 
-            /* 文字サイズを限界まで大きくし、文字間をほんの少し詰めて美しさをアップ */
+            /* ⏱️ 画面いっぱいに広がる「超・巨大（従来の3倍）」時間表示！ */
             .timer-display {
-                font-size: min(78vh, 24vw);
+                font-size: min(82vh, 25vw); /* 限界まで文字をデカく設定 */
                 margin: 0;
-                letter-spacing: -0.05em; /* フォント特有の余白を削って超デカく */
+                letter-spacing: -0.05em; /* 文字の無駄な隙間を削ってさらに詰める */
                 line-height: 0.85;
                 text-shadow: 0 0 60px rgba(250, 204, 21, 0.6);
             }
@@ -463,7 +452,7 @@
         </div>
     </div>
 
-    <!-- ⏱️ ③ アプリ本体画面 -->
+    <!-- ⏱️ ③ アプリ本体画面（※ここに設定されていた max-width の制限を landscape CSS 側で美しく上書き解除します！） -->
     <div id="appContainer" style="display: none; width: 100%; max-width: 520px;">
         <div class="header-status-bar">
             <span>⏱️ CLUB TIMER</span>
@@ -573,6 +562,7 @@
             }
         }
 
+        // スリープ防止解除
         function releaseWakeLock() {
             if (wakeLock !== null) {
                 wakeLock.release().then(() => {
@@ -600,7 +590,7 @@
                 return;
             }
 
-            // profiles テーブルから【タイマー専用】の購入フラグを取得
+            // profiles テーブルから購入フラグを取得
             const { data: profile, error: profileError } = await supabaseClient
                 .from('profiles')
                 .select('is_paid_timer')
@@ -650,7 +640,7 @@
             }
         }
 
-        // 📝 新規会員登録（メール不要ログイン対応）
+        // 📝 新規会員登録
         async function handleSignUp() {
             if (!supabaseClient) return;
             const email = document.getElementById('authEmail').value.trim();
@@ -705,7 +695,7 @@
                 return;
             }
 
-            // 1. 【タイマー専用】のキーテーブルから、有効（未使用）であるかチェック
+            // 1. キーの有効性検証
             const { data: keyData, error: keyError } = await supabaseClient
                 .from('timer_keys')
                 .select('*')
@@ -718,7 +708,7 @@
                 return;
             }
 
-            // 2. profilesの「is_paid_timer（購入済み）」フラグをtrueに更新
+            // 2. profilesの「is_paid_timer」をtrueに更新
             const { error: profileError } = await supabaseClient
                 .from('profiles')
                 .update({ is_paid_timer: true })
@@ -729,7 +719,7 @@
                 return;
             }
 
-            // 3. 専用のライセンスキーテーブルを「使用済み」に更新
+            // 3. ライセンスキーを「使用済み」に更新
             await supabaseClient
                 .from('timer_keys')
                 .update({
@@ -751,7 +741,7 @@
             return msg;
         }
 
-        // 時間表示 of 更新
+        // 時間表示の更新
         function updateDisplay() {
             const minutes = Math.floor(totalSeconds / 60);
             const seconds = totalSeconds % 60;
@@ -764,7 +754,7 @@
             if (isRunning || totalSeconds <= 0) return;
 
             isRunning = true;
-            clearFlash(); // 開始されたら点滅フラッシュを解除
+            clearFlash(); // 開始されたら文字色リセット
             await requestWakeLock();
 
             timerId = setInterval(() => {
@@ -782,8 +772,7 @@
                     } else {
                         clearInterval(timerId);
                         isRunning = false;
-                        displayEl.classList.add('time-up');
-                        document.body.classList.add('bg-flash'); // 🚨 画面全体レッドフラッシュ
+                        displayEl.classList.add('time-up'); // ⏱️ タイムアップでローズレッド文字に
                         releaseWakeLock();
                     }
                 }
@@ -841,9 +830,8 @@
             updateDisplay();
         }
 
-        // ⑧ 警告フラッシュ点滅を解除する共通処理
+        // ⑧ タイムアップ表示（ローズレッド文字）を通常イエローに戻す
         function clearFlash() {
-            document.body.classList.remove('bg-flash');
             displayEl.classList.remove('time-up');
         }
 
