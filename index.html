@@ -35,7 +35,7 @@
             user-select: none; /* 誤作動防止：長押し選択を禁止 */
         }
 
-        /* 🔐 認証（ログイン・ライセンス）画面のスタイル */
+        /* 🔐 認証（ログイン・ライセンス）画面 of スタイル */
         .auth-container {
             display: flex;
             align-items: center;
@@ -318,7 +318,7 @@
                 display: none !important;
             }
 
-            /* 🚨 最重要：アプリ全体のコンテナを画面いっぱいに広げて520px制限を完全解除！ */
+            /* アプリ全体のコンテナを画面いっぱいに広げて520px制限を完全解除 */
             #appContainer {
                 max-width: none !important;
                 width: 100vw !important;
@@ -333,7 +333,13 @@
                 border: none;
                 background-color: #000000;
                 box-shadow: none;
-                padding: 4vh 4vw; /* 内側の余白 */
+                
+                /* 🛡️ スマホのノッチやパンチホールによる物理的な文字切れを防ぐ安全自動マージン */
+                padding-top: 4vh;
+                padding-bottom: 4vh;
+                padding-left: max(4vw, env(safe-area-inset-left));
+                padding-right: max(4vw, env(safe-area-inset-right));
+                
                 display: flex;
                 flex-direction: row;
                 align-items: center; /* 左右を美しく中央揃え */
@@ -384,7 +390,7 @@
                 font-size: 2.8vh;
             }
 
-            /* 右側：タイマー表示エリア（余った横幅をフルに使う） */
+            /* 右側：タイマー表示エリア */
             .right-panel {
                 flex: 1;
                 height: 100vh;
@@ -393,13 +399,14 @@
                 justify-content: center;
                 overflow: hidden;
                 padding-left: 4vw;
+                padding-right: 3vw; /* 🚨 右端の文字切れを防ぐ「右パディング」を絶対配置 */
             }
 
-            /* ⏱️ 画面いっぱいに広がる「超・巨大（従来の3倍）」時間表示！ */
+            /* ⏱️ 画面いっぱいに広がる「超・巨大」時間表示（はみ出さない黄金比） */
             .timer-display {
-                font-size: min(82vh, 25vw); /* 限界まで文字をデカく設定 */
+                font-size: min(80vh, 21vw); /* 🚨 25vwから21vwにミリ単位で調整。絶対にはみ出さない限界の巨大サイズをキープ！ */
                 margin: 0;
-                letter-spacing: -0.05em; /* 文字の無駄な隙間を削ってさらに詰める */
+                letter-spacing: -0.04em; /* 文字の無駄な隙間を削ってさらに詰める */
                 line-height: 0.85;
                 text-shadow: 0 0 60px rgba(250, 204, 21, 0.6);
             }
@@ -452,7 +459,7 @@
         </div>
     </div>
 
-    <!-- ⏱️ ③ アプリ本体画面（※ここに設定されていた max-width の制限を landscape CSS 側で美しく上書き解除します！） -->
+    <!-- ⏱️ ③ アプリ本体画面 -->
     <div id="appContainer" style="display: none; width: 100%; max-width: 520px;">
         <div class="header-status-bar">
             <span>⏱️ CLUB TIMER</span>
@@ -614,6 +621,7 @@
             }
         }
 
+        // 表示の切り替え
         function showContainer(containerId) {
             document.getElementById('authContainer').style.display = containerId === 'authContainer' ? 'flex' : 'none';
             document.getElementById('licenseContainer').style.display = containerId === 'licenseContainer' ? 'flex' : 'none';
@@ -830,7 +838,7 @@
             updateDisplay();
         }
 
-        // ⑧ タイムアップ表示（ローズレッド文字）を通常イエローに戻す
+        // ⑧ タイムアップ表示を通常イエローに戻す
         function clearFlash() {
             displayEl.classList.remove('time-up');
         }
