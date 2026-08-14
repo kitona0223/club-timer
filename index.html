@@ -33,6 +33,17 @@
             justify-content: center;
             min-height: 100vh;
             user-select: none; /* 誤作動防止：長押し選択を禁止 */
+            transition: background-color 0.2s ease;
+        }
+
+        /* 🚨 タイムアップ時の画面全体警告フラッシュ点滅 */
+        .bg-flash {
+            animation: bg-flash-anim 0.5s infinite alternate !important;
+        }
+
+        @keyframes bg-flash-anim {
+            0% { background-color: #090d16; }
+            100% { background-color: #7f1d1d; } /* 体育館の端でも気づく警告赤 */
         }
 
         /* 🔐 認証（ログイン・ライセンス）画面のスタイル */
@@ -215,7 +226,7 @@
             line-height: 0.85;
         }
 
-        /* タイムアップ時の点滅アニメーション */
+        /* タイムアップ時の点滅アニメーション（文字） */
         .time-up {
             color: #ff3333 !important;
             animation: flash 0.6s infinite alternate;
@@ -227,7 +238,7 @@
             100% { opacity: 0.2; }
         }
 
-        /* 🔳 真四角ボタンパネル */
+        /* 🔳 3列×4行 の超整理されたグリッド盤面 */
         .controls-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr); /* 横3列 */
@@ -243,7 +254,7 @@
             aspect-ratio: 1 / 1; /* 1:1 の完全な正方形 */
             width: 100%;
             padding: 8px;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 800;
             border-radius: 14px;
             cursor: pointer;
@@ -251,7 +262,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 4px;
             transition: all 0.08s ease;
             box-shadow: 0 5px 0px rgba(0,0,0,0.4); /* 立体的なボタン感 */
             outline: none;
@@ -265,11 +276,18 @@
         }
 
         .btn-icon {
-            font-size: 24px;
+            font-size: 20px;
             line-height: 1;
         }
 
-        /* 🎨 誤操作を防ぐ明確な色分けと太枠 border */
+        /* 🎨 ボタンの配色デザイン */
+        /* ① プリセットボタン（高コントラストで判別しやすいインディゴ） */
+        .btn-preset {
+            background-color: #1e1b4b;
+            color: #cbd5e1;
+            border: 2px solid #4f46e5;
+        }
+        /* ② 基本操作 */
         .btn-start { 
             background-color: #15803d; 
             color: #ffffff; 
@@ -280,25 +298,27 @@
             color: #ffffff; 
             border: 2px solid #f59e0b;
         }
-        .btn-add { 
-            background-color: #0369a1; 
-            color: #ffffff; 
-            border: 2px solid #38bdf8;
-        }
         .btn-reset { 
             background-color: #334155; 
             color: #cbd5e1; 
             border: 2px solid #64748b;
         }
+        /* ③ 時間の微調整ボタン */
+        .btn-adjust {
+            background-color: #0369a1;
+            color: #ffffff;
+            border: 2px solid #38bdf8;
+        }
+        /* ④ 危険・特殊操作 */
         .btn-zero { 
             background-color: #be123c; 
             color: #ffffff; 
             border: 2px solid #f43f5e;
         }
         .btn-toggle {
-            background-color: #1e1b4b;
-            color: #a5b4fc;
-            border: 2px solid #6366f1;
+            background-color: #2e1065;
+            color: #f3e8ff;
+            border: 2px solid #a855f7;
         }
         .btn-toggle.active {
             background-color: #6d28d9;
@@ -307,7 +327,7 @@
             box-shadow: 0 0 15px rgba(168, 85, 247, 0.5), 0 5px 0px rgba(0,0,0,0.4);
         }
 
-        /* 🔄 横画面（スマホを横にした時） */
+        /* 🔄 横画面（スマホを横にした時）の完全はみ出し対策 ＆ 巨大化 */
         @media (orientation: landscape) {
             body {
                 padding: 0;
@@ -333,47 +353,51 @@
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
+                overflow: hidden;
             }
 
-            /* 左側：操作パネルエリア（3列×2行の真四角ボタン） */
+            /* 左側：操作パネルエリア（30vwに固定してタイマーの幅を確保） */
             .left-panel {
-                width: 32vw;
-                max-width: 360px;
+                width: 30vw;
+                max-width: 320px;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                gap: 8px;
+                gap: 4px;
             }
 
             .controls-grid {
                 grid-template-columns: repeat(3, 1fr);
-                gap: 8px;
-                padding: 8px;
+                gap: 6px;
+                padding: 6px;
             }
 
             .btn {
-                font-size: 1.8vh;
-                padding: 4px;
+                font-size: 1.4vh;
+                padding: 2px;
             }
 
             .btn-icon {
-                font-size: 3vh;
+                font-size: 2.2vh;
             }
 
-            /* 右側：タイマー表示エリア */
+            /* 右側：タイマー表示エリア（70vwを限界まで使って巨大表示） */
             .right-panel {
                 flex: 1;
+                width: 68vw;
                 height: 100vh;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
+                padding-left: 2vw;
             }
 
+            /* 5文字が絶対にはみ出さないよう計算（1文字あたり最大13.5vw） */
             .timer-display {
-                font-size: min(65vh, 23vw);
+                font-size: min(70vh, 13.5vw);
                 margin: 0;
-                letter-spacing: 0;
+                letter-spacing: -0.04em; /* 文字を少しだけ詰めて巨大さを強調 */
                 line-height: 0.85;
                 text-shadow: 0 0 60px rgba(250, 204, 21, 0.6);
             }
@@ -426,7 +450,7 @@
         </div>
     </div>
 
-    <!-- 🤾‍♂️ ③ アプリ本体画面 -->
+    <!-- ⏱️ ③ アプリ本体画面 -->
     <div id="appContainer" style="display: none; width: 100%; max-width: 520px;">
         <div class="header-status-bar">
             <span>⏱️ CLUB TIMER</span>
@@ -434,42 +458,65 @@
         </div>
 
         <div class="timer-card">
-            <!-- 左サイドパネル -->
+            <!-- 左サイドパネル（3列×4行グリッド） -->
             <div class="left-panel">
                 <div class="header-status">
                     <span style="letter-spacing:1px;">⏱️ CLUB TIMER</span>
                     <span id="wakeLockBadge" class="wake-lock-status">💡 常時点灯中</span>
                 </div>
 
-                <!-- 🔳 3列×2行 の真四角ボタンエリア -->
                 <div class="controls-grid">
-                    <!-- 上段：日常操作 -->
+                    <!-- 1行目：ワンタッププリセット -->
+                    <button class="btn btn-preset" onclick="setPreset(3)">
+                        <span class="btn-icon">3️⃣</span>
+                        <span>3分</span>
+                    </button>
+                    <button class="btn btn-preset" onclick="setPreset(5)">
+                        <span class="btn-icon">5️⃣</span>
+                        <span>5分</span>
+                    </button>
+                    <button class="btn btn-preset" onclick="setPreset(8)">
+                        <span class="btn-icon">8️⃣</span>
+                        <span>8分</span>
+                    </button>
+
+                    <!-- 2行目：主要操作 -->
                     <button class="btn btn-start" onclick="startTimer()">
                         <span class="btn-icon">▶</span>
                         <span>スタート</span>
                     </button>
-
                     <button class="btn btn-pause" onclick="pauseTimer()">
                         <span class="btn-icon">⏸</span>
                         <span>一時停止</span>
                     </button>
-
-                    <button class="btn btn-add" onclick="addTime(1)">
-                        <span class="btn-icon">＋1</span>
-                        <span>1分追加</span>
-                    </button>
-
-                    <!-- 下段：設定・消去・ループ -->
                     <button class="btn btn-reset" onclick="resetTimer()">
                         <span class="btn-icon">🔄</span>
                         <span>リセット</span>
                     </button>
 
+                    <!-- 3行目：時間追加・調整 -->
+                    <button class="btn btn-adjust" onclick="addTime(1)">
+                        <span class="btn-icon">➕1分</span>
+                        <span>1分追加</span>
+                    </button>
+                    <button class="btn btn-adjust" onclick="addSeconds(10)">
+                        <span class="btn-icon">➕10s</span>
+                        <span>10秒追加</span>
+                    </button>
+                    <button class="btn btn-adjust" onclick="addSeconds(-10)">
+                        <span class="btn-icon">➖10s</span>
+                        <span>10秒減少</span>
+                    </button>
+
+                    <!-- 4行目：マイナス調整、消去、ループ -->
+                    <button class="btn btn-adjust" onclick="addTime(-1)">
+                        <span class="btn-icon">➖1分</span>
+                        <span>1分減少</span>
+                    </button>
                     <button class="btn btn-zero" onclick="setZero()">
                         <span class="btn-icon">🧹</span>
                         <span>0分クリア</span>
                     </button>
-
                     <button id="loopBtn" class="btn btn-toggle" onclick="toggleLoop()">
                         <span class="btn-icon">🔁</span>
                         <span>ループ</span>
@@ -485,7 +532,7 @@
     </div>
 
     <script>
-        // 🔗 Supabase 本番用接続設定（共通設定を適用）
+        // 🔗 Supabase 本番用接続設定（共通）
         const SUPABASE_URL = 'https://zeppnyfcmqqwwgbeothx.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplcHBueWZjbXFxd3dnYmVvdGh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MzY5NjMsImV4cCI6MjEwMjExMjk2M30.wWodlGbicpwChSmas3YGE996HEs_0NBSqfHCZPTgv78';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -620,6 +667,7 @@
         async function handleLogout() {
             if (!supabaseClient) return;
             pauseTimer();
+            clearFlash();
             await supabaseClient.auth.signOut();
             document.getElementById('authEmail').value = '';
             document.getElementById('authPassword').value = '';
@@ -703,7 +751,7 @@
             if (isRunning || totalSeconds <= 0) return;
 
             isRunning = true;
-            displayEl.classList.remove('time-up');
+            clearFlash(); // 開始されたら点滅フラッシュを解除
             await requestWakeLock();
 
             timerId = setInterval(() => {
@@ -722,6 +770,7 @@
                         clearInterval(timerId);
                         isRunning = false;
                         displayEl.classList.add('time-up');
+                        document.body.classList.add('bg-flash'); // 🚨 画面全体レッドフラッシュ
                         releaseWakeLock();
                     }
                 }
@@ -738,29 +787,54 @@
         // ③ リセット
         function resetTimer() {
             pauseTimer();
-            displayEl.classList.remove('time-up');
+            clearFlash();
             totalSeconds = initialSeconds;
             updateDisplay();
         }
 
-        // ④ +1分追加
+        // ④ 時間追加・減少（分単位）
         function addTime(minutes) {
+            clearFlash();
             totalSeconds += minutes * 60;
+            if (totalSeconds < 0) totalSeconds = 0;
             initialSeconds = totalSeconds;
-            displayEl.classList.remove('time-up');
             updateDisplay();
         }
 
-        // ⑤ 0分にセット (クリア)
+        // ⑤ 時間追加・減少（秒単位：＋10秒、ー10秒）
+        function addSeconds(seconds) {
+            clearFlash();
+            totalSeconds += seconds;
+            if (totalSeconds < 0) totalSeconds = 0;
+            initialSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        // ⑥ プリセット時間設定（3分、5分、8分）
+        function setPreset(minutes) {
+            pauseTimer();
+            clearFlash();
+            totalSeconds = minutes * 60;
+            initialSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        // ⑦ 0分にセット (クリア)
         function setZero() {
             pauseTimer();
-            displayEl.classList.remove('time-up');
+            clearFlash();
             totalSeconds = 0;
             initialSeconds = 0;
             updateDisplay();
         }
 
-        // ⑥ ループ 切り替え
+        // ⑧ 警告フラッシュ点滅を解除する共通処理
+        function clearFlash() {
+            document.body.classList.remove('bg-flash');
+            displayEl.classList.remove('time-up');
+        }
+
+        // ⑨ ループ 切り替え
         function toggleLoop() {
             isLoop = !isLoop;
             if (isLoop) {
