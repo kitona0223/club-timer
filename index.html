@@ -112,7 +112,7 @@
             aspect-ratio: 1 / 1;
             width: 100%;
             padding: 6px;
-            font-size: clamp(15px, 3.6vw, 20px);
+            font-size: clamp(16px, 3.8vw, 22px);
             font-weight: 800;
             line-height: 1.15;
             border-radius: 14px;
@@ -134,14 +134,22 @@
         }
 
         .btn-icon {
-            font-size: clamp(22px, 5.2vw, 30px);
+            font-size: clamp(22px, 5vw, 30px);
             line-height: 1;
+        }
+
+        /* プリセット＆時間調整ボタンの数字・単位をさらに強調 */
+        .btn-preset .btn-label,
+        .btn-adjust .btn-icon {
+            font-size: clamp(20px, 4.8vw, 28px);
+            font-weight: 900;
+            letter-spacing: -0.02em;
         }
 
         /* 🎨 ボタンの配色 */
         .btn-preset {
             background-color: #1e1b4b;
-            color: #cbd5e1;
+            color: #e2e8f0;
             border: 2px solid #4f46e5;
         }
         .btn-start { 
@@ -247,10 +255,10 @@
                 height: 15.5vh;
                 width: 15.5vh;
                 aspect-ratio: 1 / 1;
-                font-size: 2.3vh;
+                font-size: 2.1vh;
                 padding: 4px;
                 border-radius: 12px;
-                gap: 3px;
+                gap: 2px;
                 box-shadow: 0 0.6vh 0px rgba(0,0,0,0.4);
             }
 
@@ -260,7 +268,14 @@
             }
 
             .btn-icon {
-                font-size: 3.6vh;
+                font-size: 3.1vh;
+            }
+
+            /* 横画面でも「3分・5分・8分」と「+1分/-1分/+10s/-10s」をくっきり大きく */
+            .btn-preset .btn-label,
+            .btn-adjust .btn-icon {
+                font-size: 3.3vh;
+                white-space: nowrap;
             }
 
             .right-panel {
@@ -304,57 +319,57 @@
                     <!-- 1行目：ワンタッププリセット -->
                     <button class="btn btn-preset" onclick="setPreset(3)">
                         <span class="btn-icon">3️⃣</span>
-                        <span>3分</span>
+                        <span class="btn-label">3分</span>
                     </button>
                     <button class="btn btn-preset" onclick="setPreset(5)">
                         <span class="btn-icon">5️⃣</span>
-                        <span>5分</span>
+                        <span class="btn-label">5分</span>
                     </button>
                     <button class="btn btn-preset" onclick="setPreset(8)">
                         <span class="btn-icon">8️⃣</span>
-                        <span>8分</span>
+                        <span class="btn-label">8分</span>
                     </button>
 
                     <!-- 2行目：主要操作 -->
                     <button class="btn btn-start" onclick="startTimer()">
                         <span class="btn-icon">▶</span>
-                        <span>スタート</span>
+                        <span class="btn-label">スタート</span>
                     </button>
                     <button class="btn btn-pause" onclick="pauseTimer()">
                         <span class="btn-icon">⏸</span>
-                        <span>一時停止</span>
+                        <span class="btn-label">一時停止</span>
                     </button>
                     <button class="btn btn-reset" onclick="resetTimer()">
                         <span class="btn-icon">🔄</span>
-                        <span>リセット</span>
+                        <span class="btn-label">リセット</span>
                     </button>
 
                     <!-- 3行目：時間追加・調整 -->
                     <button class="btn btn-adjust" onclick="addTime(1)">
                         <span class="btn-icon">➕1分</span>
-                        <span>1分追加</span>
+                        <span class="btn-label">1分追加</span>
                     </button>
                     <button class="btn btn-adjust" onclick="addSeconds(10)">
                         <span class="btn-icon">➕10s</span>
-                        <span>10秒追加</span>
+                        <span class="btn-label">10秒追加</span>
                     </button>
                     <button class="btn btn-adjust" onclick="addSeconds(-10)">
                         <span class="btn-icon">➖10s</span>
-                        <span>10秒減少</span>
+                        <span class="btn-label">10秒減少</span>
                     </button>
 
                     <!-- 4行目：マイナス調整、消去、ループ -->
                     <button class="btn btn-adjust" onclick="addTime(-1)">
                         <span class="btn-icon">➖1分</span>
-                        <span>1分減少</span>
+                        <span class="btn-label">1分減少</span>
                     </button>
                     <button class="btn btn-zero" onclick="setZero()">
                         <span class="btn-icon">🧹</span>
-                        <span>0分クリア</span>
+                        <span class="btn-label">0分クリア</span>
                     </button>
                     <button id="loopBtn" class="btn btn-toggle" onclick="toggleLoop()">
                         <span class="btn-icon">🔁</span>
-                        <span>ループ</span>
+                        <span class="btn-label">ループ</span>
                     </button>
                 </div>
             </div>
@@ -438,4 +453,72 @@
                         clearInterval(timerId);
                         isRunning = false;
                         displayEl.classList.add('time-up'); // ⏱️ タイムアップでローズレッド文字に
-                        release
+                        releaseWakeLock();
+                    }
+                }
+            }, 1000);
+        }
+
+        // ② 一時停止
+        function pauseTimer() {
+            if (timerId) clearInterval(timerId);
+            isRunning = false;
+            releaseWakeLock();
+        }
+
+        // ③ リセット
+        function resetTimer() {
+            pauseTimer();
+            clearFlash();
+            totalSeconds = initialSeconds;
+            updateDisplay();
+        }
+
+        // ④ 時間追加・減少（分単位）
+        function addTime(minutes) {
+            clearFlash();
+            totalSeconds += minutes * 60;
+            if (totalSeconds < 0) totalSeconds = 0;
+            initialSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        // ⑤ 時間追加・減少（秒単位：＋10秒、ー10秒）
+        function addSeconds(seconds) {
+            clearFlash();
+            totalSeconds += seconds;
+            if (totalSeconds < 0) totalSeconds = 0;
+            initialSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        // ⑥ プリセット時間設定（3分、5分、8分）
+        function setPreset(minutes) {
+            pauseTimer();
+            clearFlash();
+            totalSeconds = minutes * 60;
+            initialSeconds = totalSeconds;
+            updateDisplay();
+        }
+
+        // ⑦ 0分にセット (クリア)
+        function setZero() {
+            pauseTimer();
+            clearFlash();
+            totalSeconds = 0;
+            initialSeconds = 0;
+            updateDisplay();
+        }
+
+        // ⑧ タイムアップ表示を通常イエローに戻す
+        function clearFlash() {
+            displayEl.classList.remove('time-up');
+        }
+
+        // ⑨ ループ 切り替え
+        function toggleLoop() {
+            isLoop = !isLoop;
+            if (isLoop) {
+                loopBtn.classList.add('active');
+            } else {
+                loopBtn.classList.remove
