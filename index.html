@@ -3,886 +3,294 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CLUB TIMER</title>
-    <!-- 📱 ホーム画面用アイコンの設定 -->
+    <title>CLUB CLOCK</title>
     <link rel="apple-touch-icon" href="icon.png">
-    <link rel="icon" href="icon.png">
-
-    <!-- ⏱️ デジタルタイマー風フォント (Google Fonts) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
-    <!-- 🛡️ Supabase JavaScript SDK の読み込み -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="icon" type="image/png" href="icon.png">
 
     <style>
+        :root {
+            --bg: #0b1220;
+            --bg2: #10192e;
+            --line: #1e2b45;
+            --digit: #f4f7fb;
+            --accent: #ff7a3d;
+            --accent2: #35c9c1;
+            --muted: #6f84a8;
+        }
+
         * {
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
+        html, body {
             margin: 0;
-            padding: 12px;
-            background-color: #090d16;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            user-select: none; /* 誤作動防止：長押し選択を禁止 */
-        }
-
-        /* 🔐 認証（ログイン・ライセンス）画面 of スタイル */
-        .auth-container {
+            height: 100%;
+            background: radial-gradient(1200px 800px at 50% 30%, var(--bg2), var(--bg));
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 80vh;
-            background-color: #090d16;
-            padding: 12px;
-            width: 100%;
+            font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            overflow: hidden;
+            /* 画面長押しでのテキスト選択を防止 */
+            user-select: none;
+            -webkit-user-select: none;
         }
 
-        .auth-card {
-            background-color: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 20px;
-            padding: 30px 20px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        .board {
+            position: relative;
+            width: min(94vw, 1400px);
+            padding: clamp(20px, 4vw, 56px) clamp(24px, 5vw, 72px);
+            border-radius: 28px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));
             text-align: center;
+            transition: all 0.3s ease;
         }
 
-        .auth-header h2 {
-            font-size: 22px;
-            color: #ffffff;
-            margin: 0 0 10px 0;
-            letter-spacing: 1px;
-        }
-
-        .auth-header p {
-            font-size: 13px;
-            color: #94a3b8;
-            margin: 0 0 24px 0;
-            line-height: 1.4;
-        }
-
-        .auth-form .input-group {
+        .top-line {
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            margin-bottom: 18px;
-            width: 100%;
-        }
-
-        .auth-form label {
-            margin-bottom: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #cbd5e1;
-        }
-
-        .auth-form input {
-            width: 100%;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            background-color: #0f172a;
-            color: #ffffff;
-            outline: none;
-        }
-
-        .auth-form input:focus {
-            border-color: #22c55e;
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
-        }
-
-        .btn-auth-main {
-            width: 100%;
-            background-color: #15803d;
-            color: white;
-            border: 2px solid #22c55e;
-            padding: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 14px;
-            cursor: pointer;
-            box-shadow: 0 5px 0px rgba(0,0,0,0.4);
-            transition: all 0.08s ease;
-        }
-
-        .btn-auth-main:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0px rgba(0,0,0,0.4);
-        }
-
-        .btn-auth-sub {
-            width: 100%;
-            background-color: #334155;
-            color: #cbd5e1;
-            border: 2px solid #64748b;
-            padding: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 14px;
-            cursor: pointer;
-            box-shadow: 0 4px 0px rgba(0,0,0,0.4);
-            transition: all 0.08s ease;
-            margin-top: 12px;
-        }
-
-        .btn-auth-sub:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0px rgba(0,0,0,0.4);
-        }
-
-        /* 💡 常時点灯中バッジとステータスバー */
-        .header-status-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            max-width: 520px;
-            margin-bottom: 12px;
-            padding: 0 10px;
-            color: #94a3b8;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .btn-logout-small {
-            background: none;
-            border: 1px solid #475569;
-            color: #cbd5e1;
-            padding: 4px 10px;
-            font-size: 11px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.1s ease;
-        }
-
-        .btn-logout-small:active {
-            background-color: #334155;
-            transform: scale(0.95);
-        }
-
-        .timer-card {
-            background-color: #1e293b;
-            border: 2px solid #334155;
-            border-radius: 20px;
-            padding: 20px 16px;
-            width: 100%;
-            max-width: 520px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-            text-align: center;
-        }
-
-        .header-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            color: #94a3b8;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        /* 💡 スリープ防止インジケーター */
-        .wake-lock-status {
-            font-size: 11px;
-            color: #22c55e;
-            background: rgba(34, 197, 94, 0.15);
-            padding: 3px 10px;
-            border-radius: 12px;
-            border: 1px solid rgba(34, 197, 94, 0.4);
-            display: none;
-        }
-
-        /* ⏱️ 縦画面：超巨大デジタル表示 */
-        .timer-display {
-            font-family: 'Share Tech Mono', 'Courier New', Courier, monospace;
-            font-size: clamp(90px, 28vw, 160px);
-            font-weight: bold;
-            color: #facc15; /* 高発色イエロー */
-            margin: 0 0 16px 0;
-            letter-spacing: 1px;
-            text-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
-            line-height: 0.85;
-        }
-
-        /* タイムアップ時の文字装飾（優しいローズレッド） */
-        .time-up {
-            color: #f43f5e !important;
-            text-shadow: 0 0 40px rgba(244, 63, 94, 0.8);
-        }
-
-        /* 🔳 3列×4行 のグリッド盤面 */
-        .controls-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr); /* 横3列 */
-            gap: 12px;
-            padding: 10px;
-            background-color: #0f172a;
-            border-radius: 16px;
-            border: 1px solid #334155;
-        }
-
-        /* 🔲 真四角ボタンデザイン */
-        .btn {
-            aspect-ratio: 1 / 1;
-            width: 100%;
-            padding: 8px;
-            font-size: 13px;
-            font-weight: 800;
-            border-radius: 14px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
-            transition: all 0.08s ease;
-            box-shadow: 0 5px 0px rgba(0,0,0,0.4);
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
+            gap: 14px;
+            margin-bottom: clamp(10px, 2vw, 22px);
         }
 
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0px rgba(0,0,0,0.4);
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent2);
+            box-shadow: 0 0 14px var(--accent2);
         }
 
-        .btn-icon {
-            font-size: 20px;
+        .label {
+            color: var(--muted);
+            letter-spacing: 0.5em;
+            margin-right: -0.5em;
+            font-size: clamp(12px, 1.4vw, 18px);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .clock {
+            position: relative;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
             line-height: 1;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* 🎨 ボタンの配色 */
-        .btn-preset {
-            background-color: #1e1b4b;
-            color: #cbd5e1;
-            border: 2px solid #4f46e5;
-        }
-        .btn-start { 
-            background-color: #15803d; 
-            color: #ffffff; 
-            border: 2px solid #22c55e;
-        }
-        .btn-pause { 
-            background-color: #b45309; 
-            color: #ffffff; 
-            border: 2px solid #f59e0b;
-        }
-        .btn-reset { 
-            background-color: #334155; 
-            color: #cbd5e1; 
-            border: 2px solid #64748b;
-        }
-        .btn-adjust {
-            background-color: #0369a1;
-            color: #ffffff;
-            border: 2px solid #38bdf8;
-        }
-        .btn-zero { 
-            background-color: #be123c; 
-            color: #ffffff; 
-            border: 2px solid #f43f5e;
-        }
-        .btn-toggle {
-            background-color: #2e1065;
-            color: #f3e8ff;
-            border: 2px solid #a855f7;
-        }
-        .btn-toggle.active {
-            background-color: #6d28d9;
-            color: #ffffff;
-            border: 2px solid #c084fc;
-            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5), 0 5px 0px rgba(0,0,0,0.4);
+        .hm-wrap {
+            position: relative;
+            display: inline-block;
         }
 
-        /* 🔄 横画面（スマホを横にした時）の完全はみ出し対策 ＆ 巨大化 */
+        .time {
+            font-size: clamp(90px, 20vw, 300px);
+            font-weight: 800;
+            color: var(--digit);
+            letter-spacing: 0.02em;
+            text-shadow: 0 0 40px rgba(255,255,255,0.08);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .colon {
+            display: inline-block;
+            color: var(--accent);
+            animation: blink 2s steps(1) infinite;
+            margin: 0 clamp(4px, 1vw, 14px);
+            transform: translateY(-0.08em);
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
+        }
+
+        .seconds {
+            position: absolute;
+            left: 100%;
+            bottom: 0.12em;
+            font-size: clamp(32px, 6vw, 90px);
+            font-weight: 700;
+            color: var(--accent2);
+            margin-left: clamp(4px, 0.6vw, 10px);
+            text-align: left;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-row {
+            margin-top: clamp(14px, 3vw, 30px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .date {
+            font-size: clamp(20px, 3vw, 40px);
+            color: var(--digit);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .weekday {
+            font-size: clamp(20px, 3vw, 40px);
+            font-weight: 700;
+            padding: 4px 20px;
+            border-radius: 999px;
+            color: var(--bg);
+            background: var(--accent);
+        }
+
+        .weekday.sun {
+            background: #ff5c6e;
+        }
+
+        .weekday.sat {
+            background: #35c9c1;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .colon {
+                animation: none;
+                opacity: 1;
+            }
+        }
+
+        /* 🔄 スマホを横向きにした時の表示 */
         @media (orientation: landscape) {
             body {
-                padding: 0;
-                background-color: #000000;
-                height: 100vh;
-                overflow: hidden;
+                background: #000000;
             }
 
-            .header-status-bar {
-                display: none !important;
-            }
-
-            /* アプリ全体のコンテナを画面いっぱいに広げて520px制限を完全解除 */
-            #appContainer {
-                max-width: none !important;
-                width: 100vw !important;
-                height: 100vh !important;
-            }
-
-            .timer-card {
-                max-width: 100vw;
+            .board {
                 width: 100vw;
                 height: 100vh;
-                border-radius: 0;
                 border: none;
-                background-color: #000000;
-                box-shadow: none;
-                
-                /* 🛡️ スマホのノッチやパンチホールによる物理的な文字切れを防ぐ安全自動マージン */
-                padding-top: 4vh;
-                padding-bottom: 4vh;
-                padding-left: max(4vw, env(safe-area-inset-left));
-                padding-right: max(4vw, env(safe-area-inset-right));
-                
-                display: flex;
-                flex-direction: row;
-                align-items: center; /* 左右を美しく中央揃え */
-                justify-content: space-between;
-                overflow: hidden;
-            }
-
-            /* 左側：操作パネルエリア（高さをvhベースにして絶対に画面内に収める） */
-            .left-panel {
-                width: auto;
-                height: 92vh;
+                background: none;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
-                gap: 1.2vh;
+                padding: 0;
+                transform: translateY(-3vh);
             }
 
-            .header-status {
-                margin-bottom: 0.5vh;
-                font-size: 2vh;
-            }
-
-            .controls-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 1.2vh;
-                padding: 1.5vh;
-                border-radius: 18px;
-            }
-
-            /* ボタンの縦・横サイズを画面の高さ(vh)基準に完全固定 */
-            .btn {
-                height: 15.5vh;
-                width: 15.5vh;
-                aspect-ratio: 1 / 1;
-                font-size: 1.5vh;
-                padding: 4px;
-                border-radius: 12px;
-                gap: 4px;
-                box-shadow: 0 0.6vh 0px rgba(0,0,0,0.4);
-            }
-
-            .btn:active {
-                transform: translateY(0.4vh);
-                box-shadow: 0 0.2vh 0px rgba(0,0,0,0.4);
-            }
-
-            .btn-icon {
-                font-size: 2.8vh;
-            }
-
-            /* 右側：タイマー表示エリア */
-            .right-panel {
-                flex: 1;
-                height: 100vh;
+            .top-line {
                 display: flex;
-                align-items: center;
-                justify-content: center;
-                overflow: hidden;
-                padding-left: 4vw;
-                padding-right: 3vw; /* 🚨 右端の文字切れを防ぐ「右パディング」を絶対配置 */
+                margin-bottom: 1vh;
             }
 
-            /* ⏱️ 画面いっぱいに広がる「超・巨大」時間表示（はみ出さない黄金比） */
-            .timer-display {
-                font-size: min(80vh, 21vw); /* 🚨 25vwから21vwにミリ単位で調整。絶対にはみ出さない限界の巨大サイズをキープ！ */
-                margin: 0;
-                letter-spacing: -0.04em; /* 文字の無駄な隙間を削ってさらに詰める */
-                line-height: 0.85;
-                text-shadow: 0 0 60px rgba(250, 204, 21, 0.6);
+            .label {
+                font-size: 3vh;
+            }
+
+            .dot {
+                width: 1.5vh;
+                height: 1.5vh;
+            }
+
+            .time {
+                font-size: 36vh;
+            }
+
+            .seconds {
+                font-size: 10vh;
+                bottom: 0.05em;
+            }
+
+            .date-row {
+                margin-top: 2vh;
+            }
+
+            .date, .weekday {
+                font-size: 5vh;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- 🔐 ① ログイン / 新規登録画面 -->
-    <div id="authContainer" class="auth-container">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h2>⏱️ CLUB TIMER</h2>
-                <p>アカウントにログインするか、新規登録を行ってください。</p>
-            </div>
-            <div class="auth-form">
-                <div class="input-group">
-                    <label for="authEmail">メールアドレス:</label>
-                    <input type="email" id="authEmail" placeholder="example@gmail.com">
-                </div>
-                <div class="input-group">
-                    <label for="authPassword">パスワード:</label>
-                    <input type="password" id="authPassword" placeholder="6文字以上のパスワード">
-                </div>
-                <div class="auth-buttons" style="margin-top: 24px; width: 100%;">
-                    <button type="button" class="btn-auth-main" onclick="handleLogin()">ログインする</button>
-                    <button type="button" class="btn-auth-sub" onclick="handleSignUp()">新規登録する</button>
-                </div>
-            </div>
+    <!-- ⏱️ CLUB CLOCK メイン画面 -->
+    <div class="board">
+        <div class="top-line">
+            <span class="dot"></span>
+            <span class="label">CLUB CLOCK</span>
+            <span class="dot"></span>
         </div>
-    </div>
-
-    <!-- 🔑 ② ライセンスキー入力画面 -->
-    <div id="licenseContainer" class="auth-container" style="display: none;">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h2>🔑 ライセンスキーの有効化</h2>
-                <p>ご購入いただいた専用のライセンスキーを入力して、制限を解除してください。</p>
-            </div>
-            <div class="auth-form">
-                <div class="input-group">
-                    <label for="licenseKey">ライセンスキー:</label>
-                    <input type="text" id="licenseKey" placeholder="TIMER-XXXX-XXXX">
-                </div>
-                <div class="auth-buttons" style="margin-top: 24px; width: 100%;">
-                    <button type="button" class="btn-auth-main" onclick="handleActivateLicense()">有効化する</button>
-                    <button type="button" class="btn-auth-sub" onclick="handleLogout()">別のアカウントでログイン</button>
-                </div>
-            </div>
+        <div class="clock">
+            <span class="hm-wrap">
+                <span class="time" id="hm"></span>
+                <span class="seconds" id="sec"></span>
+            </span>
         </div>
-    </div>
-
-    <!-- ⏱️ ③ アプリ本体画面 -->
-    <div id="appContainer" style="display: none; width: 100%; max-width: 520px;">
-        <div class="header-status-bar">
-            <span>⏱️ CLUB TIMER</span>
-            <button class="btn-logout-small" onclick="handleLogout()">ログアウト</button>
-        </div>
-
-        <div class="timer-card">
-            <!-- 左サイドパネル（3列×4行グリッド） -->
-            <div class="left-panel">
-                <div class="header-status">
-                    <span style="letter-spacing:1px;">⏱️ CLUB TIMER</span>
-                    <span id="wakeLockBadge" class="wake-lock-status">💡 常時点灯中</span>
-                </div>
-
-                <div class="controls-grid">
-                    <!-- 1行目：ワンタッププリセット -->
-                    <button class="btn btn-preset" onclick="setPreset(3)">
-                        <span class="btn-icon">3️⃣</span>
-                        <span>3分</span>
-                    </button>
-                    <button class="btn btn-preset" onclick="setPreset(5)">
-                        <span class="btn-icon">5️⃣</span>
-                        <span>5分</span>
-                    </button>
-                    <button class="btn btn-preset" onclick="setPreset(8)">
-                        <span class="btn-icon">8️⃣</span>
-                        <span>8分</span>
-                    </button>
-
-                    <!-- 2行目：主要操作 -->
-                    <button class="btn btn-start" onclick="startTimer()">
-                        <span class="btn-icon">▶</span>
-                        <span>スタート</span>
-                    </button>
-                    <button class="btn btn-pause" onclick="pauseTimer()">
-                        <span class="btn-icon">⏸</span>
-                        <span>一時停止</span>
-                    </button>
-                    <button class="btn btn-reset" onclick="resetTimer()">
-                        <span class="btn-icon">🔄</span>
-                        <span>リセット</span>
-                    </button>
-
-                    <!-- 3行目：時間追加・調整 -->
-                    <button class="btn btn-adjust" onclick="addTime(1)">
-                        <span class="btn-icon">➕1分</span>
-                        <span>1分追加</span>
-                    </button>
-                    <button class="btn btn-adjust" onclick="addSeconds(10)">
-                        <span class="btn-icon">➕10s</span>
-                        <span>10秒追加</span>
-                    </button>
-                    <button class="btn btn-adjust" onclick="addSeconds(-10)">
-                        <span class="btn-icon">➖10s</span>
-                        <span>10秒減少</span>
-                    </button>
-
-                    <!-- 4行目：マイナス調整、消去、ループ -->
-                    <button class="btn btn-adjust" onclick="addTime(-1)">
-                        <span class="btn-icon">➖1分</span>
-                        <span>1分減少</span>
-                    </button>
-                    <button class="btn btn-zero" onclick="setZero()">
-                        <span class="btn-icon">🧹</span>
-                        <span>0分クリア</span>
-                    </button>
-                    <button id="loopBtn" class="btn btn-toggle" onclick="toggleLoop()">
-                        <span class="btn-icon">🔁</span>
-                        <span>ループ</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 右サイドパネル -->
-            <div class="right-panel">
-                <div id="display" class="timer-display">10:00</div>
-            </div>
+        <div class="date-row">
+            <span class="date" id="date"></span>
+            <span class="weekday" id="weekday"></span>
         </div>
     </div>
 
     <script>
-        // 🔗 Supabase 本番用接続設定（共通）
-        const SUPABASE_URL = 'https://zeppnyfcmqqwwgbeothx.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplcHBueWZjbXFxd3dnYmVvdGh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MzY5NjMsImV4cCI6MjEwMjExMjk2M30.wWodlGbicpwChSmas3YGE996HEs_0NBSqfHCZPTgv78';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        // ==========================================
+        // ⏱️ CLUB CLOCK 時計ロジック
+        // ==========================================
+        const hmEl = document.getElementById('hm');
+        const secEl = document.getElementById('sec');
+        const dateEl = document.getElementById('date');
+        const weekdayEl = document.getElementById('weekday');
+        const days = ['日','月','火','水','木','金','土'];
 
-        let totalSeconds = 600;      // 現在の残り秒数
-        let initialSeconds = 600;    // リセット用の初期設定値
-        let timerId = null;
-        let isRunning = false;
-        let isLoop = false;          // ループモード
-        let wakeLock = null;         // 画面スリープ防止ロック
+        function pad(n) {
+            return String(n).padStart(2, '0');
+        }
 
-        const displayEl = document.getElementById('display');
-        const loopBtn = document.getElementById('loopBtn');
-        const wakeLockBadge = document.getElementById('wakeLockBadge');
+        function tick() {
+            const now = new Date();
+            const h = pad(now.getHours());
+            const m = pad(now.getMinutes());
+            const s = pad(now.getSeconds());
+            hmEl.innerHTML = h + '<span class="colon">:</span>' + m;
+            secEl.textContent = s;
+            dateEl.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+            const dIdx = now.getDay();
+            weekdayEl.textContent = days[dIdx] + '曜日';
+            weekdayEl.className = 'weekday' + (dIdx === 0 ? ' sun' : dIdx === 6 ? ' sat' : '');
+        }
 
-        // 💡 画面スリープ防止機能
+        // 時計をスタート
+        tick();
+        setInterval(tick, 1000);
+
+        // ==========================================
+        // 💡 画面スリープ防止（Wake Lock API）
+        // ==========================================
+        let wakeLock = null;
+
         async function requestWakeLock() {
             try {
                 if ('wakeLock' in navigator) {
                     wakeLock = await navigator.wakeLock.request('screen');
-                    if (wakeLockBadge) wakeLockBadge.style.display = 'inline-block';
                 }
             } catch (err) {
                 console.log('Wake Lock Error:', err);
             }
         }
 
-        // スリープ防止解除
-        function releaseWakeLock() {
-            if (wakeLock !== null) {
-                wakeLock.release().then(() => {
-                    wakeLock = null;
-                    if (wakeLockBadge) wakeLockBadge.style.display = 'none';
-                });
-            }
-        }
+        // ページ読み込み時・タップ時・タブ復帰時に常時点灯をリクエスト
+        requestWakeLock();
 
-        document.addEventListener('visibilitychange', async () => {
-            const appVisible = document.getElementById('appContainer').style.display === 'block';
-            if (wakeLock !== null && document.visibilityState === 'visible' && appVisible && isRunning) {
-                await requestWakeLock();
-            }
+        document.addEventListener('click', () => {
+            requestWakeLock();
         });
 
-        // 🔐 認証＆ライセンス状態の統合チェック（タイマー専用版）
-        async function checkAccess() {
-            if (!supabaseClient) return;
-            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-
-            if (userError || !user) {
-                showContainer('authContainer');
-                releaseWakeLock();
-                return;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                requestWakeLock();
             }
-
-            // profiles テーブルから購入フラグを取得
-            const { data: profile, error: profileError } = await supabaseClient
-                .from('profiles')
-                .select('is_paid_timer')
-                .eq('id', user.id)
-                .single();
-
-            if (profileError || !profile) {
-                showContainer('licenseContainer');
-                releaseWakeLock();
-                return;
-            }
-
-            if (profile.is_paid_timer) {
-                showContainer('appContainer');
-                if (isRunning) {
-                    await requestWakeLock();
-                }
-            } else {
-                showContainer('licenseContainer');
-                releaseWakeLock();
-            }
-        }
-
-        // 表示の切り替え
-        function showContainer(containerId) {
-            document.getElementById('authContainer').style.display = containerId === 'authContainer' ? 'flex' : 'none';
-            document.getElementById('licenseContainer').style.display = containerId === 'licenseContainer' ? 'flex' : 'none';
-            document.getElementById('appContainer').style.display = containerId === 'appContainer' ? 'block' : 'none';
-        }
-
-        // 🔑 ログイン処理
-        async function handleLogin() {
-            if (!supabaseClient) return;
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-
-            if (!email || !password) {
-                alert('メールアドレスとパスワードを入力してください。');
-                return;
-            }
-
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-            if (error) {
-                alert('ログインに失敗しました: ' + translateAuthError(error.message));
-            } else {
-                checkAccess();
-            }
-        }
-
-        // 📝 新規会員登録
-        async function handleSignUp() {
-            if (!supabaseClient) return;
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-
-            if (!email || !password) {
-                alert('メールアドレスとパスワードを入力してください。');
-                return;
-            }
-
-            if (password.length < 6) {
-                alert('パスワードは6文字以上で設定してください。');
-                return;
-            }
-
-            const { error } = await supabaseClient.auth.signUp({ email, password });
-
-            if (error) {
-                alert('新規登録に失敗しました: ' + translateAuthError(error.message));
-            } else {
-                alert('アカウント登録が完了しました！このまま自動ログインします。');
-                checkAccess();
-            }
-        }
-
-        // 🚪 ログアウト
-        async function handleLogout() {
-            if (!supabaseClient) return;
-            pauseTimer();
-            clearFlash();
-            await supabaseClient.auth.signOut();
-            document.getElementById('authEmail').value = '';
-            document.getElementById('authPassword').value = '';
-            document.getElementById('licenseKey').value = '';
-            checkAccess();
-        }
-
-        // 🔑 ライセンスキーの有効化処理（タイマー専用版）
-        async function handleActivateLicense() {
-            if (!supabaseClient) return;
-            const enteredKey = document.getElementById('licenseKey').value.trim();
-
-            if (!enteredKey) {
-                alert('ライセンスキーを入力してください。');
-                return;
-            }
-
-            const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) {
-                alert('ログイン中のユーザーが見つかりません。再ログインしてください。');
-                checkAccess();
-                return;
-            }
-
-            // 1. キーの有効性検証
-            const { data: keyData, error: keyError } = await supabaseClient
-                .from('timer_keys')
-                .select('*')
-                .eq('key_string', enteredKey)
-                .eq('used', false)
-                .single();
-
-            if (keyError || !keyData) {
-                alert('無効なキーか、すでに使用されています。正しいキーを入力し直してください。');
-                return;
-            }
-
-            // 2. profilesの「is_paid_timer」をtrueに更新
-            const { error: profileError } = await supabaseClient
-                .from('profiles')
-                .update({ is_paid_timer: true })
-                .eq('id', user.id);
-
-            if (profileError) {
-                alert('プロフィールの更新に失敗しました。');
-                return;
-            }
-
-            // 3. ライセンスキーを「使用済み」に更新
-            await supabaseClient
-                .from('timer_keys')
-                .update({
-                    used: true,
-                    used_by: user.id,
-                    used_at: new Date().toISOString()
-                })
-                .eq('key_string', enteredKey);
-
-            alert('ライセンスキーの認証に成功しました！CLUB TIMERをアンロックします。');
-            checkAccess();
-        }
-
-        // エラーメッセージ翻訳
-        function translateAuthError(msg) {
-            if (msg.includes('Invalid login credentials')) return 'メールアドレスまたはパスワードが間違っています。';
-            if (msg.includes('User already registered')) return 'このメールアドレスはすでに登録されています。';
-            if (msg.includes('Password should be')) return 'パスワードが短すぎます。';
-            return msg;
-        }
-
-        // 時間表示の更新
-        function updateDisplay() {
-            const minutes = Math.floor(totalSeconds / 60);
-            const seconds = totalSeconds % 60;
-            displayEl.innerText = 
-                String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
-        }
-
-        // ① スタート
-        async function startTimer() {
-            if (isRunning || totalSeconds <= 0) return;
-
-            isRunning = true;
-            clearFlash(); // 開始されたら文字色リセット
-            await requestWakeLock();
-
-            timerId = setInterval(() => {
-                if (totalSeconds > 0) {
-                    totalSeconds--;
-                    updateDisplay();
-                }
-
-                if (totalSeconds <= 0) {
-                    playAlarmSound();
-                    
-                    if (isLoop && initialSeconds > 0) {
-                        totalSeconds = initialSeconds;
-                        updateDisplay();
-                    } else {
-                        clearInterval(timerId);
-                        isRunning = false;
-                        displayEl.classList.add('time-up'); // ⏱️ タイムアップでローズレッド文字に
-                        releaseWakeLock();
-                    }
-                }
-            }, 1000);
-        }
-
-        // ② 一時停止
-        function pauseTimer() {
-            if (timerId) clearInterval(timerId);
-            isRunning = false;
-            releaseWakeLock();
-        }
-
-        // ③ リセット
-        function resetTimer() {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = initialSeconds;
-            updateDisplay();
-        }
-
-        // ④ 時間追加・減少（分単位）
-        function addTime(minutes) {
-            clearFlash();
-            totalSeconds += minutes * 60;
-            if (totalSeconds < 0) totalSeconds = 0;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑤ 時間追加・減少（秒単位：＋10秒、ー10秒）
-        function addSeconds(seconds) {
-            clearFlash();
-            totalSeconds += seconds;
-            if (totalSeconds < 0) totalSeconds = 0;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑥ プリセット時間設定（3分、5分、8分）
-        function setPreset(minutes) {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = minutes * 60;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑦ 0分にセット (クリア)
-        function setZero() {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = 0;
-            initialSeconds = 0;
-            updateDisplay();
-        }
-
-        // ⑧ タイムアップ表示を通常イエローに戻す
-        function clearFlash() {
-            displayEl.classList.remove('time-up');
-        }
-
-        // ⑨ ループ 切り替え
-        function toggleLoop() {
-            isLoop = !isLoop;
-            if (isLoop) {
-                loopBtn.classList.add('active');
-            } else {
-                loopBtn.classList.remove('active');
-            }
-        }
-
-        // 🔊 アラーム音
-        function playAlarmSound() {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            
-            const ctx = new AudioContext();
-            
-            function beep(freq, duration, delay) {
-                setTimeout(() => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.value = freq;
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    gain.gain.setValueAtTime(1, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-                    osc.stop(ctx.currentTime + duration);
-                }, delay);
-            }
-
-            beep(880, 0.15, 0);
-            beep(880, 0.15, 300);
-            beep(880, 0.15, 600);
-            beep(1760, 0.8, 900);
-        }
-
-        // ページ読み込み時にアクセス状況を自動チェック
-        document.addEventListener('DOMContentLoaded', checkAccess);
+        });
     </script>
 </body>
 </html>
