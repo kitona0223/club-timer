@@ -111,16 +111,17 @@
         .btn {
             aspect-ratio: 1 / 1;
             width: 100%;
-            padding: 8px;
-            font-size: 13px;
+            padding: 6px;
+            font-size: clamp(15px, 3.6vw, 20px);
             font-weight: 800;
+            line-height: 1.15;
             border-radius: 14px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 5px;
             transition: all 0.08s ease;
             box-shadow: 0 5px 0px rgba(0,0,0,0.4);
             outline: none;
@@ -133,7 +134,7 @@
         }
 
         .btn-icon {
-            font-size: 20px;
+            font-size: clamp(22px, 5.2vw, 30px);
             line-height: 1;
         }
 
@@ -246,10 +247,10 @@
                 height: 15.5vh;
                 width: 15.5vh;
                 aspect-ratio: 1 / 1;
-                font-size: 1.5vh;
+                font-size: 2.3vh;
                 padding: 4px;
                 border-radius: 12px;
-                gap: 4px;
+                gap: 3px;
                 box-shadow: 0 0.6vh 0px rgba(0,0,0,0.4);
             }
 
@@ -259,7 +260,7 @@
             }
 
             .btn-icon {
-                font-size: 2.8vh;
+                font-size: 3.6vh;
             }
 
             .right-panel {
@@ -437,114 +438,4 @@
                         clearInterval(timerId);
                         isRunning = false;
                         displayEl.classList.add('time-up'); // ⏱️ タイムアップでローズレッド文字に
-                        releaseWakeLock();
-                    }
-                }
-            }, 1000);
-        }
-
-        // ② 一時停止
-        function pauseTimer() {
-            if (timerId) clearInterval(timerId);
-            isRunning = false;
-            releaseWakeLock();
-        }
-
-        // ③ リセット
-        function resetTimer() {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = initialSeconds;
-            updateDisplay();
-        }
-
-        // ④ 時間追加・減少（分単位）
-        function addTime(minutes) {
-            clearFlash();
-            totalSeconds += minutes * 60;
-            if (totalSeconds < 0) totalSeconds = 0;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑤ 時間追加・減少（秒単位：＋10秒、ー10秒）
-        function addSeconds(seconds) {
-            clearFlash();
-            totalSeconds += seconds;
-            if (totalSeconds < 0) totalSeconds = 0;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑥ プリセット時間設定（3分、5分、8分）
-        function setPreset(minutes) {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = minutes * 60;
-            initialSeconds = totalSeconds;
-            updateDisplay();
-        }
-
-        // ⑦ 0分にセット (クリア)
-        function setZero() {
-            pauseTimer();
-            clearFlash();
-            totalSeconds = 0;
-            initialSeconds = 0;
-            updateDisplay();
-        }
-
-        // ⑧ タイムアップ表示を通常イエローに戻す
-        function clearFlash() {
-            displayEl.classList.remove('time-up');
-        }
-
-        // ⑨ ループ 切り替え
-        function toggleLoop() {
-            isLoop = !isLoop;
-            if (isLoop) {
-                loopBtn.classList.add('active');
-            } else {
-                loopBtn.classList.remove('active');
-            }
-        }
-
-        // 🔊 アラーム音
-        function playAlarmSound() {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            
-            const ctx = new AudioContext();
-            
-            function beep(freq, duration, delay) {
-                setTimeout(() => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.value = freq;
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    gain.gain.setValueAtTime(1, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-                    osc.stop(ctx.currentTime + duration);
-                }, delay);
-            }
-
-            beep(880, 0.15, 0);
-            beep(880, 0.15, 300);
-            beep(880, 0.15, 600);
-            beep(1760, 0.8, 900);
-        }
-
-        // 初期表示
-        updateDisplay();
-        // 初回画面タッチなどで常時点灯を有効化しやすくする
-        document.addEventListener('click', () => {
-            if (!wakeLock && isRunning) {
-                requestWakeLock();
-            }
-        }, { once: true });
-    </script>
-</body>
-</html>
+                        release
